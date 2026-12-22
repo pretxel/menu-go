@@ -195,6 +195,9 @@ importers:
       eslint:
         specifier: ^9
         version: 9.39.5
+      jest:
+        specifier: ^30.5.2
+        version: 30.5.2(@types/node@24.19.2)
       jest-environment-jsdom:
         specifier: ^30.5.2
         version: 30.5.2
