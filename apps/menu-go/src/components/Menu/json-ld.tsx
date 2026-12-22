@@ -50,10 +50,14 @@ export default function MenuJsonLd({ restaurant, dishes, url }: Props) {
     hasMenu: { '@type': 'Menu', hasMenuSection: sections },
   };
 
+  // Fields are user-supplied: escape `<` so they cannot be read as markup inside
+  // the script element. JSON parsers decode \u003c back to the original character.
+  const json = JSON.stringify(data).replace(/</g, '\\u003c');
+
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: json }}
     />
   );
 }

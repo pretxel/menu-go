@@ -64,4 +64,37 @@ describe('MenuJsonLd', () => {
     expect(data.telephone).toBeUndefined();
     expect(data.hasMenu.hasMenuSection).toHaveLength(0);
   });
+
+  it('escapes markup in user-supplied fields without changing the parsed data', () => {
+    const text = '</script><script>';
+    const { container } = render(
+      <MenuJsonLd
+        url="https://x.test/r/y"
+        restaurant={{
+          name: text,
+          address: text,
+          phone: text,
+          cuisineType: text,
+          slug: 'y',
+          id: 'r3',
+        }}
+        dishes={[
+          { id: 'd1', name: text, description: text, price: 1, category: { id: 'c1', name: text } },
+        ]}
+      />,
+    );
+    const html = container.querySelector('script')!.innerHTML;
+    expect(html).not.toContain('<');
+
+    const data = JSON.parse(html);
+    expect(data).toMatchObject({
+      name: text,
+      address: text,
+      telephone: text,
+      servesCuisine: text,
+    });
+    const [section] = data.hasMenu.hasMenuSection;
+    expect(section.name).toBe(text);
+    expect(section.hasMenuItem[0]).toMatchObject({ name: text, description: text });
+  });
 });
